@@ -49,7 +49,7 @@ It's a single file with everything included. You don't need to install .NET or a
 Double-click `ChestCounter.exe`.
 
 Windows may show a blue **"Windows protected your PC"** window. This appears because the app is new
-and not code-signed (signing certificates cost hundreds of dollars a year). It doesn't mean a virus was found.
+and not code-signed. It doesn't mean a virus was found.
 Click **More info**, then **Run anyway**. Windows only asks once.
 
 > Not sure? All the source code is in this repository. The [Releases page](../../releases/latest) also has a
