@@ -1,0 +1,32 @@
+CHEST COUNTER - QUICK START
+===========================
+
+Counts the Fortnite chests you open or break, from the replays Fortnite saves after each match.
+Windows 10 or 11 (64-bit). Nothing to install.
+
+1. TURN ON REPLAYS IN FORTNITE (one time)
+   Fortnite > Settings (gear) > Game > Replays > turn on recording replays for Battle Royale.
+   Without this, there is nothing to count.
+
+2. START THE APP
+   Double-click ChestCounter.exe. You can keep it in any folder (Desktop, Documents...).
+   If Windows shows "Windows protected your PC": click "More info", then "Run anyway".
+   This appears because the app is new and not code-signed. It is not a virus warning.
+
+3. SET YOUR STARTING COUNT (one time)
+   The Settings tab opens first. Enter how many chests you had already opened
+   (for example 1000 if the quest stopped counting there), then press "Save settings".
+
+4. PLAY
+   Leave the app open, or open it later. Each match is counted a few seconds after it ends.
+   Matches you played while the app was closed are counted the next time you open it,
+   as long as their replay files are still there.
+
+Good to know
+- Only chests YOU open or break count. Teammates' chests don't, even while you spectate them.
+- Missed one? Use +1 on the Manual count tab, or press Ctrl+Alt+C in game.
+- Your history is saved in %LOCALAPPDATA%\ChestCounter. Deleting the exe doesn't delete it.
+- Old replays are deleted after 3 days to save space (change this in Settings). Your total is kept.
+- The app only reads replay files after a match. It never touches the running game or its anti-cheat.
+
+Fortnite is a trademark of Epic Games, Inc. This is a fan-made tool, not affiliated with Epic Games.

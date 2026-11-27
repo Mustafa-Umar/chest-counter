@@ -1,0 +1,28 @@
+# Build output
+bin/
+obj/
+artifacts/
+publish/
+release/
+*.zip
+
+# IDE / OS
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+Thumbs.db
+desktop.ini
+
+# Test results
+TestResults/
+*.trx
+coverage*.xml
+
+# Never upload personal game data: replays contain player names and IDs,
+# and the database holds your chest history.
+*.replay
+*.db
+*.db-shm
+*.db-wal

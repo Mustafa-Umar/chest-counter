@@ -1,0 +1,271 @@
+﻿<Window x:Class="ChestCounter.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Chest Counter" Icon="Assets/logo.ico" Height="720" Width="1040" MinHeight="560" MinWidth="820"
+        Background="{StaticResource Surface}" WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header: the total -->
+        <Border Grid.Row="0" Background="{StaticResource HeaderBg}" Padding="28,20,28,18">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Image Source="Assets/logo.png" Width="104" Height="104" Margin="-6,0,18,0" VerticalAlignment="Center"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="CHESTS OPENED" Foreground="#9AA6B8" FontSize="12" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="TotalText" Text="0" Foreground="{StaticResource Gold}" FontSize="56" FontWeight="Bold" Margin="0,-4,0,0"/>
+                    <TextBlock x:Name="TotalBreakdownText" Foreground="#C4CCD8" FontSize="12"/>
+                </StackPanel>
+                <ItemsControl x:Name="TypeChips" Grid.Column="2" Margin="36,6,0,0" VerticalAlignment="Center">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="#24324A" CornerRadius="14" Padding="12,5" Margin="0,0,8,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Name}" Foreground="#C4CCD8"/>
+                                    <TextBlock Text="{Binding Count}" Foreground="White" FontWeight="Bold" Margin="8,0,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+        </Border>
+
+        <!-- Toolbar -->
+        <Border Grid.Row="1" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="20,10">
+            <WrapPanel>
+                <Button Content="Import replay files…" Click="ImportFiles_Click" Style="{StaticResource PrimaryButton}"/>
+                <Button Content="Import folder…" Click="ImportFolder_Click"/>
+                <Button Content="Scan Demos folder now" Click="Rescan_Click"/>
+                <Button Content="Retry failed replays" Click="RetryFailed_Click"/>
+                <Button Content="Export CSV…" Click="ExportCsv_Click"/>
+            </WrapPanel>
+        </Border>
+
+        <TabControl x:Name="Tabs" Grid.Row="2" Margin="20,14,20,10" Background="White" BorderBrush="{StaticResource Line}">
+
+            <!-- Matches -->
+            <TabItem Header="Matches">
+                <Grid Margin="14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="MatchesHint" Style="{StaticResource Hint}" Margin="0,0,0,10"/>
+                    <DataGrid x:Name="MatchesGrid" Grid.Row="1">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Date" Binding="{Binding Date}" Width="150"/>
+                            <DataGridTextColumn Header="Mode" Binding="{Binding Mode}" Width="200"/>
+                            <DataGridTextColumn Header="Your chests" Binding="{Binding YourChests}" Width="90">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock"><Setter Property="FontWeight" Value="Bold"/></Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="By type" Binding="{Binding Breakdown}" Width="*"/>
+                            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="170">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="ToolTip" Value="{Binding Error}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsFailed}" Value="True">
+                                                <Setter Property="Foreground" Value="{StaticResource Danger}"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Replay file" Binding="{Binding FileState}" Width="150"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- Manual -->
+            <TabItem Header="Manual count">
+                <Grid Margin="14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Add or remove chests by hand" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Grid.Row="1" Style="{StaticResource Hint}" Margin="0,0,0,12"
+                               Text="For matches where replay recording was off, or to correct a count. Every change is listed below and can be undone."/>
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
+                        <ComboBox x:Name="ManualTypeBox" Width="190" VerticalContentAlignment="Center" Margin="0,0,10,0"/>
+                        <Button Content="+1" Click="ManualPlus_Click" Style="{StaticResource BigButton}"/>
+                        <Button Content="−1" Click="ManualMinus_Click" FontSize="20" MinWidth="72"/>
+                        <TextBlock x:Name="HotkeyHint" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="12,0,0,0" MaxWidth="440"/>
+                    </StackPanel>
+                    <DataGrid x:Name="AdjustmentsGrid" Grid.Row="3" Margin="0,10,0,0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="When" Binding="{Binding When}" Width="150"/>
+                            <DataGridTextColumn Header="Chest type" Binding="{Binding ChestType}" Width="180"/>
+                            <DataGridTextColumn Header="Change" Binding="{Binding Change}" Width="80"/>
+                            <DataGridTextColumn Header="Note" Binding="{Binding Note}" Width="*"/>
+                            <DataGridTemplateColumn Width="90">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Undo" Click="UndoAdjustment_Click" Tag="{Binding Id}" Padding="10,2" Margin="0"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- Chest types -->
+            <TabItem Header="Chest types">
+                <Grid Margin="14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Which containers count" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Grid.Row="1" Style="{StaticResource Hint}" Margin="0,0,0,10"
+                               Text="Every searchable container found in your replays is listed here, including ones the app doesn't recognise yet (for example a new chest type after a Fortnite update). Chests count by default; ammo boxes and other containers don't. Tick or untick to change it. Your total updates straight away, for past matches too."/>
+                    <DataGrid x:Name="ClassesGrid" Grid.Row="2">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="Counts" Width="70">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding Included, Mode=OneWay}" Click="ClassInclude_Click" Tag="{Binding ClassPath}" HorizontalAlignment="Center"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Type" Binding="{Binding ChestType}" Width="230"/>
+                            <DataGridTextColumn Header="Fortnite class" Binding="{Binding ShortName}" Width="*"/>
+                            <DataGridTextColumn Header="" Binding="{Binding OverrideNote}" Width="110"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- Cleanup -->
+            <TabItem Header="Replay cleanup">
+                <Grid Margin="14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Free up disk space" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock x:Name="CleanupRulesText" Grid.Row="1" Style="{StaticResource Hint}" Margin="0,0,0,10"/>
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button x:Name="CleanupNowButton" Content="Clean up now" Click="CleanupNow_Click" Style="{StaticResource PrimaryButton}"/>
+                        <TextBlock x:Name="CleanupPreviewText" VerticalAlignment="Center" Foreground="{StaticResource Ink}"/>
+                    </StackPanel>
+                    <DataGrid x:Name="CleanupPreviewGrid" Grid.Row="3">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Will delete" Binding="{Binding FileName}" Width="*"/>
+                            <DataGridTextColumn Header="Size" Binding="{Binding Size}" Width="90"/>
+                            <DataGridTextColumn Header="Why" Binding="{Binding Reason}" Width="260"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Grid.Row="4" Text="Deleted so far" Style="{StaticResource SectionTitle}" Margin="0,14,0,6"/>
+                    <DataGrid x:Name="CleanupLogGrid" Grid.Row="5">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="When" Binding="{Binding When}" Width="140"/>
+                            <DataGridTextColumn Header="File" Binding="{Binding FileName}" Width="*"/>
+                            <DataGridTextColumn Header="Size" Binding="{Binding Size}" Width="90"/>
+                            <DataGridTextColumn Header="Your chests (kept in total)" Binding="{Binding Chests}" Width="170"/>
+                            <DataGridTextColumn Header="How" Binding="{Binding Mode}" Width="110"/>
+                            <DataGridTextColumn Header="Why" Binding="{Binding Reason}" Width="200"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- Settings -->
+            <TabItem Header="Settings" x:Name="SettingsTab">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="18" MaxWidth="720" HorizontalAlignment="Left">
+                        <Border x:Name="FirstRunBanner" Background="#FFF6E0" BorderBrush="#F2B33D" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,16" Visibility="Collapsed">
+                            <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Ink}"
+                                       Text="Welcome! Enter how many chests you had already opened (for example 1000 when the Treasure Hunt quest finished), check the replay folder, then press Save. Also turn on replays in Fortnite: Settings → Game → Replays → Record Battle Royale replays."/>
+                        </Border>
+
+                        <TextBlock Text="Your count" Style="{StaticResource SectionTitle}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <TextBlock Text="Starting count" Width="200" VerticalAlignment="Center"/>
+                            <TextBox x:Name="StartingCountBox" Width="120" Padding="4"/>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Hint}" Margin="200,0,0,16" Text="Chests opened before you started using this app."/>
+
+                        <TextBlock Text="Replays" Style="{StaticResource SectionTitle}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="Fortnite replay folder" Width="200" VerticalAlignment="Center"/>
+                            <TextBox x:Name="DemosFolderBox" Width="380" Padding="4"/>
+                            <Button Content="Browse…" Click="BrowseDemos_Click" Margin="8,0,0,0"/>
+                        </StackPanel>
+                        <CheckBox x:Name="AutoImportBox" Content="Count new replays automatically after each match" Margin="200,4,0,16"/>
+
+                        <TextBlock Text="Replay cleanup" Style="{StaticResource SectionTitle}"/>
+                        <CheckBox x:Name="CleanupEnabledBox" Content="Delete old replays automatically (your total is kept)" Margin="0,0,0,8"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="Delete counted replays after" Width="200" VerticalAlignment="Center"/>
+                            <TextBox x:Name="MaxAgeBox" Width="60" Padding="4"/>
+                            <TextBlock Text="days   (0 = as soon as they're counted)" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="…and keep at most" Width="200" VerticalAlignment="Center"/>
+                            <TextBox x:Name="MaxGbBox" Width="60" Padding="4"/>
+                            <TextBlock Text="GB of replays   (0 = no limit; oldest deleted first)" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="Keep unreadable replays for" Width="200" VerticalAlignment="Center"/>
+                            <TextBox x:Name="FailedAgeBox" Width="60" Padding="4"/>
+                            <TextBlock Text="days   (so they can be retried after an update)" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,16">
+                            <TextBlock Text="When deleting" Width="200" VerticalAlignment="Center"/>
+                            <RadioButton x:Name="DeletePermanentRadio" Content="Delete permanently (frees space now)" GroupName="Del" Margin="0,0,16,0"/>
+                            <RadioButton x:Name="DeleteRecycleRadio" Content="Move to Recycle Bin" GroupName="Del"/>
+                        </StackPanel>
+
+                        <TextBlock Text="Hotkey" Style="{StaticResource SectionTitle}"/>
+                        <CheckBox x:Name="HotkeyEnabledBox" Content="Ctrl+Alt+C adds +1 chest, even while Fortnite is in front" Margin="0,0,0,6"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <TextBlock Text="Hotkey adds" Width="200" VerticalAlignment="Center"/>
+                            <ComboBox x:Name="HotkeyTypeBox" Width="190"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,8">
+                            <Button Content="Save settings" Click="SaveSettings_Click" Style="{StaticResource PrimaryButton}"/>
+                            <TextBlock x:Name="SettingsSavedText" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+                        </StackPanel>
+                        <TextBlock x:Name="DbPathText" Style="{StaticResource Hint}" Margin="0,10,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <!-- Status bar -->
+        <Border Grid.Row="3" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="20,6">
+            <DockPanel>
+                <TextBlock x:Name="WatcherStatusText" DockPanel.Dock="Right" Foreground="{StaticResource Muted}"/>
+                <TextBlock x:Name="StatusText" Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

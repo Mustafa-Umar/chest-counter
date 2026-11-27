@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Chest Counter logo: golden skull treasure chest with gem eyes, corner gems and chains. -->
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE68A"/>
+      <stop offset="0.45" stop-color="#F4B728"/>
+      <stop offset="1" stop-color="#B9740E"/>
+    </linearGradient>
+    <linearGradient id="goldSide" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#C9850F"/>
+      <stop offset="0.5" stop-color="#FFD45A"/>
+      <stop offset="1" stop-color="#C9850F"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8A4E26"/>
+      <stop offset="1" stop-color="#4E2810"/>
+    </linearGradient>
+    <linearGradient id="bone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E4DDCC"/>
+      <stop offset="1" stop-color="#A9A08C"/>
+    </linearGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B9B6AE"/>
+      <stop offset="1" stop-color="#77746C"/>
+    </linearGradient>
+    <radialGradient id="ruby" cx="0.45" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#FFD2B8"/>
+      <stop offset="0.35" stop-color="#FF4A4A"/>
+      <stop offset="1" stop-color="#8E0B22"/>
+    </radialGradient>
+    <radialGradient id="amethyst" cx="0.45" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#FFE0FF"/>
+      <stop offset="0.35" stop-color="#C45CFF"/>
+      <stop offset="1" stop-color="#5A1A9E"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.55" r="0.5">
+      <stop offset="0" stop-color="#FFC83A" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFC83A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- soft golden glow -->
+  <ellipse cx="128" cy="140" rx="124" ry="112" fill="url(#glow)"/>
+
+  <g stroke="#3A1E08" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- base -->
+    <rect x="44" y="206" width="168" height="26" rx="5" fill="url(#wood)"/>
+
+    <!-- main gold body -->
+    <path d="M30 104 Q30 82 52 80 L204 80 Q226 82 226 104 L222 212 Q222 220 214 220 L42 220 Q34 220 34 212 Z" fill="url(#gold)"/>
+
+    <!-- dark wood lid band -->
+    <path d="M58 64 Q128 46 198 64 L198 114 L58 114 Z" fill="url(#wood)"/>
+    <path d="M60 89 L196 89" fill="none" stroke-width="3"/>
+
+    <!-- stone/bone bands across the lid -->
+    <path d="M58 70 Q92 60 112 70 L112 104 Q90 96 58 104 Z" fill="url(#stone)"/>
+    <path d="M144 70 Q164 60 198 70 L198 104 Q166 96 144 104 Z" fill="url(#stone)"/>
+
+    <!-- side gold panels -->
+    <path d="M30 120 L66 124 L78 168 L34 176 Z" fill="url(#goldSide)"/>
+    <path d="M226 120 L190 124 L178 168 L222 176 Z" fill="url(#goldSide)"/>
+
+    <!-- corner ears holding the top gems -->
+    <path d="M22 100 L28 46 Q30 32 46 30 L86 34 L92 70 L60 92 Z" fill="url(#gold)"/>
+    <path d="M234 100 L228 46 Q226 32 210 30 L170 34 L164 70 L196 92 Z" fill="url(#gold)"/>
+  </g>
+
+  <!-- moss on the stone bands -->
+  <g fill="#4F7F2C">
+    <path d="M66 82 q8 -6 16 0 q-6 6 -16 0z"/>
+    <path d="M92 92 q6 -5 14 -1 q-6 6 -14 1z"/>
+    <path d="M152 80 q9 -6 18 0 q-8 6 -18 0z"/>
+    <path d="M178 94 q6 -4 12 0 q-6 5 -12 0z"/>
+  </g>
+
+  <!-- screws -->
+  <g stroke="#3A1E08" stroke-width="3" fill="#F7C64A">
+    <circle cx="50" cy="150" r="9"/>
+    <circle cx="206" cy="150" r="9"/>
+    <circle cx="44" cy="112" r="6"/>
+    <circle cx="212" cy="112" r="6"/>
+  </g>
+  <g stroke="#3A1E08" stroke-width="2.5">
+    <path d="M44 152 L56 148"/>
+    <path d="M200 148 L212 152"/>
+  </g>
+
+  <!-- top gems (amethyst) -->
+  <g stroke="#3A1E08" stroke-width="4">
+    <circle cx="57" cy="58" r="22" fill="#F7C64A"/>
+    <circle cx="199" cy="58" r="22" fill="#F7C64A"/>
+    <circle cx="57" cy="58" r="15" fill="url(#amethyst)" stroke-width="2.5"/>
+    <circle cx="199" cy="58" r="15" fill="url(#amethyst)" stroke-width="2.5"/>
+  </g>
+  <g fill="#FFFFFF" opacity="0.55">
+    <path d="M57 46 L63 56 L57 60 L51 56 Z"/>
+    <path d="M199 46 L205 56 L199 60 L193 56 Z"/>
+  </g>
+
+  <!-- small teal gem on top -->
+  <path d="M128 42 L140 52 L128 60 L116 52 Z" fill="#3FD0D6" stroke="#3A1E08" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- chains (behind the jaw) -->
+  <g fill="none" stroke-linecap="round">
+    <g stroke="#3A1E08" stroke-width="9">
+      <ellipse cx="44" cy="186" rx="11" ry="7" transform="rotate(-20 44 186)"/>
+      <ellipse cx="64" cy="190" rx="11" ry="7" transform="rotate(10 64 190)"/>
+      <ellipse cx="84" cy="188" rx="11" ry="7" transform="rotate(-15 84 188)"/>
+      <ellipse cx="212" cy="186" rx="11" ry="7" transform="rotate(20 212 186)"/>
+      <ellipse cx="192" cy="190" rx="11" ry="7" transform="rotate(-10 192 190)"/>
+      <ellipse cx="172" cy="188" rx="11" ry="7" transform="rotate(15 172 188)"/>
+    </g>
+    <g stroke="#FFCF4D" stroke-width="4.5">
+      <ellipse cx="44" cy="186" rx="11" ry="7" transform="rotate(-20 44 186)"/>
+      <ellipse cx="64" cy="190" rx="11" ry="7" transform="rotate(10 64 190)"/>
+      <ellipse cx="84" cy="188" rx="11" ry="7" transform="rotate(-15 84 188)"/>
+      <ellipse cx="212" cy="186" rx="11" ry="7" transform="rotate(20 212 186)"/>
+      <ellipse cx="192" cy="190" rx="11" ry="7" transform="rotate(-10 192 190)"/>
+      <ellipse cx="172" cy="188" rx="11" ry="7" transform="rotate(15 172 188)"/>
+    </g>
+  </g>
+
+  <!-- bottom gems (amethyst) -->
+  <g stroke="#3A1E08" stroke-width="4">
+    <circle cx="62" cy="206" r="16" fill="#F7C64A"/>
+    <circle cx="194" cy="206" r="16" fill="#F7C64A"/>
+    <circle cx="62" cy="206" r="10" fill="url(#amethyst)" stroke-width="2.5"/>
+    <circle cx="194" cy="206" r="10" fill="url(#amethyst)" stroke-width="2.5"/>
+  </g>
+
+  <!-- skull lock -->
+  <g stroke="#3A1E08" stroke-width="5" stroke-linejoin="round">
+    <!-- jaw + teeth -->
+    <rect x="106" y="190" width="44" height="22" rx="3" fill="url(#bone)"/>
+    <rect x="100" y="170" width="56" height="26" rx="3" fill="#EFE8D8"/>
+    <!-- skull -->
+    <path d="M94 104 L162 104 L180 122 L180 160 L162 178 L94 178 L76 160 L76 122 Z" fill="url(#bone)"/>
+  </g>
+  <g stroke="#3A1E08" stroke-width="3">
+    <path d="M114 172 L114 194"/>
+    <path d="M128 172 L128 194"/>
+    <path d="M142 172 L142 194"/>
+  </g>
+  <!-- weathered spots on the skull -->
+  <g fill="#8E8572" opacity="0.6">
+    <path d="M84 124 q8 -6 14 2 q-4 10 -14 6z"/>
+    <path d="M160 160 q10 -4 14 4 q-8 8 -14 -4z"/>
+    <path d="M118 110 q10 -4 18 2 q-8 4 -18 -2z"/>
+  </g>
+
+  <!-- ruby eyes -->
+  <g stroke="#3A1E08" stroke-width="3.5" stroke-linejoin="round">
+    <path d="M106 118 L120 126 L120 142 L106 150 L92 142 L92 126 Z" fill="url(#ruby)"/>
+    <path d="M150 118 L164 126 L164 142 L150 150 L136 142 L136 126 Z" fill="url(#ruby)"/>
+  </g>
+  <g fill="#FFE2D0" opacity="0.85">
+    <path d="M106 126 L113 130 L113 138 L106 134 L99 138 L99 130 Z"/>
+    <path d="M150 126 L157 130 L157 138 L150 134 L143 138 L143 130 Z"/>
+  </g>
+
+  <!-- keyhole nose -->
+  <path d="M128 148 a7 7 0 1 1 -0.1 0 Z M124 158 L132 158 L134 170 L122 170 Z" fill="#4A3424"/>
+  <circle cx="128" cy="155" r="7" fill="#4A3424"/>
+
+  <!-- sparkles -->
+  <g fill="#FFF3B0">
+    <path d="M236 132 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3z"/>
+    <path d="M14 150 l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2z"/>
+    <path d="M226 26 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2z"/>
+  </g>
+</svg>

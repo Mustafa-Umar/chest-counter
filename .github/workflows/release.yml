@@ -1,0 +1,42 @@
+# Push a tag like v1.0.0 and this builds the app and publishes a GitHub Release with the download.
+#   git tag v1.0.0
+#   git push origin v1.0.0
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test and build the release files
+        shell: pwsh
+        run: ./build-release.ps1 -Version "${{ github.ref_name }}"
+
+      - name: Publish the GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          (Get-Content docs/RELEASE-NOTES.md -Raw).Replace('{{REPO}}', "${{ github.server_url }}/${{ github.repository }}") |
+            Set-Content release/notes.md -Encoding utf8
+          $files = @('release/ChestCounter.exe', "release/ChestCounter-$tag-win-x64.zip", 'release/SHA256SUMS.txt')
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            # The tag was moved and pushed again: replace the files on the existing release.
+            gh release upload $tag @files --clobber
+          } else {
+            gh release create $tag @files --title "Chest Counter $tag" --notes-file release/notes.md
+          }

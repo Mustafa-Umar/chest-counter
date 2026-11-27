@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- Build output goes to a short path: the source folder path is too long for Windows' 260-character limit. -->
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath>$(TEMP)\ChestCounterBuild</ArtifactsPath>
+  </PropertyGroup>
+</Project>
