@@ -8,15 +8,35 @@ namespace ChestCounter.ReplayReader;
 /// </summary>
 public static class ReplayAnalyzer
 {
-    public static ReplayAnalysis Analyze(string path)
+    public const string UnfinishedMessage =
+        "Fortnite didn't finish saving this replay (the game crashed or was closed during the match), " +
+        "so it's locked and can't be read. Add this match's chests with +1 on the Manual count tab.";
+
+    public static ReplayAnalysis Analyze(string path) => Analyze(path, CancellationToken.None);
+
+    public static ReplayAnalysis Analyze(string path, CancellationToken cancellation)
     {
         // The catch-all export finds containers with unknown class paths (new chest types).
-        var reader = new ChestReplayReader(null, ParseMode.Full, new HashSet<Type> { typeof(StandardContainerFields) });
+        var reader = new ChestReplayReader(null, ParseMode.Full, new HashSet<Type> { typeof(StandardContainerFields) })
+        {
+            Cancellation = cancellation,
+        };
         string? error = null;
+        var unfinished = false;
 
         try
         {
             reader.ReadReplay(path);
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Unreal.Core.Exceptions.InvalidReplayException ex) when (ex.Message.Contains("not yet marked as completed"))
+        {
+            // Fortnite writes a replay's decryption key only when the match ends normally.
+            unfinished = true;
+            error = UnfinishedMessage;
         }
         catch (Exception ex)
         {
@@ -39,7 +59,9 @@ public static class ReplayAnalyzer
             ReplayGuid = NullIfEmpty(replay?.Header?.Guid),
             RecordedAt = replay?.Info?.Timestamp is { } ts && ts.Year > 2000 ? ts : null,
             LengthSeconds = replay?.Info?.LengthInMs / 1000.0,
-            IsLive = replay?.Info?.IsLive ?? false,
+            IsLive = !unfinished && (replay?.Info?.IsLive ?? false),
+            Unfinished = unfinished,
+            SkippedPackets = reader.SkippedPackets,
             FortniteBuild = reader.Branch,
             Playlist = NullIfEmpty(replay?.GameData?.CurrentPlaylist),
             OwnerFound = reader.RecorderPlayerState.HasValue,
@@ -80,6 +102,15 @@ public sealed class ReplayAnalysis
 
     /// <summary>True while Fortnite is still recording this file (match in progress).</summary>
     public bool IsLive { get; init; }
+
+    /// <summary>
+    /// Fortnite never finished this replay (crash or closed mid-match): it has no decryption key and can't be read.
+    /// Only meaningful once Fortnite has stopped writing the file.
+    /// </summary>
+    public bool Unfinished { get; init; }
+
+    /// <summary>Damaged network packets that were skipped (diagnostic).</summary>
+    public int SkippedPackets { get; init; }
     public string? FortniteBuild { get; init; }
     public string? Playlist { get; init; }
     public bool OwnerFound { get; init; }

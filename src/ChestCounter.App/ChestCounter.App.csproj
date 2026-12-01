@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\ChestCounter.Core\ChestCounter.Core.csproj" />
@@ -11,7 +11,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <AssemblyName>ChestCounter</AssemblyName>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Product>Chest Counter</Product>
     <Description>Counts the Fortnite chests you open or break, from your saved replays.</Description>
     <Copyright>Copyright (c) 2026 Chest Counter contributors. MIT License.</Copyright>

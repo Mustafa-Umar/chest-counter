@@ -92,4 +92,46 @@ public class RealReplayTests(ITestOutputHelper output)
         Assert.False(File.Exists(copy));
         Assert.Equal(1005, env.ReopenDb().GetTotals(1000).Total);
     }
+
+    /// <summary>
+    /// CHESTCOUNTER_DAMAGED_REPLAY: a replay with a damaged packet that used to make the parser loop forever
+    /// (a Fortnite 43.11 match from Nov 30, 2026). It must now finish quickly, skipping that packet.
+    /// </summary>
+    [Fact]
+    public void Damaged_replay_finishes_instead_of_looping_forever()
+    {
+        var path = Environment.GetEnvironmentVariable("CHESTCOUNTER_DAMAGED_REPLAY");
+        if (path is null || !File.Exists(path))
+        {
+            output.WriteLine("NOT RUN: set CHESTCOUNTER_DAMAGED_REPLAY to a .replay file.");
+            return;
+        }
+
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        var a = ReplayAnalyzer.Analyze(path, cts.Token);
+
+        output.WriteLine($"skipped packets: {a.SkippedPackets}; yours: " +
+                         string.Join(", ", a.MyOpenedByClass.Select(c => $"{c.ChestType} {c.Count} ({c.Broken} broken)")));
+        Assert.Null(a.Error);
+        Assert.True(a.SkippedPackets > 0);
+        Assert.NotEmpty(a.MyOpenedByClass);
+    }
+
+    /// <summary>CHESTCOUNTER_UNFINISHED_REPLAY: a replay from a match where Fortnite crashed.</summary>
+    [Fact]
+    public void Replay_from_a_crashed_match_is_recognised()
+    {
+        var path = Environment.GetEnvironmentVariable("CHESTCOUNTER_UNFINISHED_REPLAY");
+        if (path is null || !File.Exists(path))
+        {
+            output.WriteLine("NOT RUN: set CHESTCOUNTER_UNFINISHED_REPLAY to a .replay file.");
+            return;
+        }
+
+        var a = ReplayAnalyzer.Analyze(path);
+
+        Assert.True(a.Unfinished);
+        Assert.False(a.IsLive);
+        Assert.Equal(ReplayAnalyzer.UnfinishedMessage, a.Error);
+    }
 }

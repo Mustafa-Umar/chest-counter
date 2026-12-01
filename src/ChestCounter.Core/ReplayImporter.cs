@@ -22,13 +22,22 @@ public sealed record ImportResult(string FilePath, ImportOutcome Outcome, MatchR
 public sealed class ReplayImporter
 {
     private readonly ChestDatabase _db;
-    private readonly Func<string, ReplayAnalysis> _analyze;
+    private readonly Func<string, CancellationToken, ReplayAnalysis> _analyze;
     private readonly SemaphoreSlim _gate = new(1, 1);
 
     /// <summary>A replay must be unchanged for this long before it's treated as finished.</summary>
     public TimeSpan QuietPeriod { get; set; } = TimeSpan.FromSeconds(20);
 
+    /// <summary>
+    /// A replay normally reads in a few seconds. One that takes longer than this is stopped and marked as failed,
+    /// so a damaged file can never hold up the matches after it.
+    /// </summary>
+    public TimeSpan ReadTimeLimit { get; set; } = TimeSpan.FromMinutes(3);
+
     public ReplayImporter(ChestDatabase db, Func<string, ReplayAnalysis>? analyze = null)
+        : this(db, analyze is null ? null : (path, _) => analyze(path)) { }
+
+    public ReplayImporter(ChestDatabase db, Func<string, CancellationToken, ReplayAnalysis>? analyze)
     {
         _db = db;
         _analyze = analyze ?? ReplayAnalyzer.Analyze;
@@ -85,7 +94,7 @@ public sealed class ReplayImporter
             return new ImportResult(path, ImportOutcome.StillRecording);
         }
 
-        var analysis = _analyze(path);
+        var analysis = AnalyzeWithTimeLimit(path);
         if (analysis.IsLive)
         {
             return new ImportResult(path, ImportOutcome.StillRecording);
@@ -122,6 +131,41 @@ public sealed class ReplayImporter
         _db.RecordSeenClasses(analysis.ContainerClasses);
 
         return new ImportResult(path, record.Status == MatchStatus.Ok ? ImportOutcome.Imported : ImportOutcome.Failed, record, record.Error);
+    }
+
+    /// <summary>
+    /// Reads the replay on its own thread. If it runs past <see cref="ReadTimeLimit"/> it's asked to stop; if it
+    /// still doesn't, it's left to finish in the background at low priority and the replay is reported as failed.
+    /// </summary>
+    private ReplayAnalysis AnalyzeWithTimeLimit(string path)
+    {
+        var cts = new CancellationTokenSource(); // not disposed: an abandoned read may still check it
+        ReplayAnalysis? result = null;
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try { result = _analyze(path, cts.Token); }
+            catch (Exception ex) { failure = ex; }
+        })
+        {
+            IsBackground = true,
+            Priority = ThreadPriority.BelowNormal,
+            Name = "Replay reader",
+        };
+        thread.Start();
+
+        if (!thread.Join(ReadTimeLimit))
+        {
+            cts.Cancel();
+            thread.Join(TimeSpan.FromSeconds(5));
+            return new ReplayAnalysis
+            {
+                Error = $"Reading this replay took longer than {ReadTimeLimit.TotalMinutes:0.#} minutes, so it was stopped. " +
+                        "It's kept so it can be retried after an update.",
+            };
+        }
+        if (failure is not null) return new ReplayAnalysis { Error = failure.GetType().Name + ": " + failure.Message };
+        return result!;
     }
 
     /// <summary>

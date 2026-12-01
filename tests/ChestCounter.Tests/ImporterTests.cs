@@ -216,4 +216,66 @@ public class ImporterTests
         Assert.Equal(DeleteMode.RecycleBin, settings.DeleteMode);
         Assert.Equal(1002, db2.GetTotals(settings.StartingCount).Total);
     }
+
+    [Fact]
+    public void A_replay_that_never_finishes_reading_is_stopped_and_does_not_block_the_next_one()
+    {
+        using var env = new TestEnv();
+        var stuck = env.MakeReplay("stuck.replay", TimeSpan.FromMinutes(5));
+        var good = env.MakeReplay("good.replay", TimeSpan.FromMinutes(5));
+        var importer = new ReplayImporter(env.Db, (path, ct) =>
+        {
+            if (path.EndsWith("stuck.replay"))
+            {
+                while (true) { ct.ThrowIfCancellationRequested(); Thread.Sleep(10); }
+            }
+            return Fake.Ok("guid-good", (Fake.RegularChest, 4));
+        }) { ReadTimeLimit = TimeSpan.FromMilliseconds(300) };
+
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var r = importer.Import(stuck);
+
+        Assert.True(sw.Elapsed < TimeSpan.FromSeconds(5), $"took {sw.Elapsed}");
+        Assert.Equal(ImportOutcome.Failed, r.Outcome);
+        Assert.Contains("took longer", r.Message);
+        Assert.Equal(ImportOutcome.KnownFailed, importer.Import(stuck).Outcome); // not re-read every scan
+        Assert.Equal(ImportOutcome.Imported, importer.Import(good).Outcome);
+        Assert.Equal(4, env.Db.GetTotals(0).FromReplays);
+    }
+
+    [Fact]
+    public void A_read_that_ignores_the_stop_request_is_abandoned_and_still_does_not_block()
+    {
+        using var env = new TestEnv();
+        using var release = new ManualResetEventSlim();
+        var stuck = env.MakeReplay("stuck.replay", TimeSpan.FromMinutes(5));
+        var importer = new ReplayImporter(env.Db, (_, _) => { release.Wait(); return Fake.Broken(); })
+        {
+            ReadTimeLimit = TimeSpan.FromMilliseconds(200),
+        };
+
+        var r = importer.Import(stuck);
+        release.Set();
+
+        Assert.Equal(ImportOutcome.Failed, r.Outcome);
+        Assert.Contains("took longer", r.Message);
+    }
+
+    [Fact]
+    public void Crashed_match_is_shown_as_failed_with_a_clear_reason()
+    {
+        using var env = new TestEnv();
+        var file = env.MakeReplay("crashed.replay", TimeSpan.FromMinutes(5));
+        var importer = new ReplayImporter(env.Db, _ => new ChestCounter.ReplayReader.ReplayAnalysis
+        {
+            Unfinished = true,
+            Error = ChestCounter.ReplayReader.ReplayAnalyzer.UnfinishedMessage,
+        });
+
+        var r = importer.Import(file);
+
+        Assert.Equal(ImportOutcome.Failed, r.Outcome);
+        Assert.Contains("crashed", Assert.Single(env.Db.GetMatches()).Error);
+        Assert.Equal(0, env.Db.GetTotals(0).FromReplays);
+    }
 }

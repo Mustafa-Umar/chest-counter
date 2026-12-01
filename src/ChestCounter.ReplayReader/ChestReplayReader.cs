@@ -225,6 +225,43 @@ public sealed class ChestReplayReader : FortniteReplayReader.ReplayReader
         return "(unknown class)";
     }
 
+    // ---- protection against damaged data ---------------------------------------------------
+
+    /// <summary>Packets dropped because they were damaged (see <see cref="ProcessBunch"/>).</summary>
+    public int SkippedPackets { get; private set; }
+
+    /// <summary>Stops the read (it then throws <see cref="OperationCanceledException"/>) when cancelled.</summary>
+    public CancellationToken Cancellation { get; set; }
+
+    private int _bunchesInPacket;
+    private int _packetBits;
+
+    public override void ReceivedRawPacket(ReadOnlyMemory<byte> packet)
+    {
+        // Thrown here, outside the parser's per-packet error handling, so it ends the whole read.
+        Cancellation.ThrowIfCancellationRequested();
+        _bunchesInPacket = 0;
+        _packetBits = packet.Length * 8;
+        base.ReceivedRawPacket(packet);
+    }
+
+    /// <summary>
+    /// Every bunch takes at least one bit of its packet, so a packet can't hold more bunches than it has bits.
+    /// When a damaged packet makes the parser read "bunches" without moving forward, it would loop forever
+    /// (seen on a real 43.11 replay). Throwing here makes the parser drop just that packet and carry on.
+    /// </summary>
+    public override void ProcessBunch(DataBunch bunch)
+    {
+        if (++_bunchesInPacket > _packetBits || Cancellation.IsCancellationRequested)
+        {
+            if (!Cancellation.IsCancellationRequested) SkippedPackets++;
+            throw new DamagedPacketException();
+        }
+        base.ProcessBunch(bunch);
+    }
+
+    private sealed class DamagedPacketException() : Exception("Damaged packet skipped.");
+
     protected override void Cleanup()
     {
         CollectContainerClasses();

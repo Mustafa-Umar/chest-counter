@@ -120,7 +120,9 @@ public partial class MainWindow : Window
                 Refresh();
                 break;
             case ImportOutcome.Failed:
-                if (announce) SetStatus($"Couldn't read {name}. It's kept so it can be retried later. ({r.Message})", error: true);
+                if (announce) SetStatus(r.Message == ReplayAnalyzer.UnfinishedMessage
+                    ? $"{name}: {r.Message}"
+                    : $"Couldn't read {name}. It's kept so it can be retried later. ({r.Message})", error: true);
                 Refresh();
                 break;
             case ImportOutcome.StillRecording:
@@ -503,7 +505,9 @@ public sealed class MatchRow
             Mode = PrettyPlaylist(m.Playlist),
             YourChests = m.Status == MatchStatus.Ok ? counted.Sum(c => c.Count).ToString(CultureInfo.CurrentCulture) : "?",
             Breakdown = m.Status == MatchStatus.Ok ? (breakdown.Length > 0 ? breakdown : "none") : "",
-            Status = m.Status == MatchStatus.Ok ? "Counted" : "Couldn't read (not counted)",
+            Status = m.Status == MatchStatus.Ok ? "Counted"
+                : m.Error == ReplayAnalyzer.UnfinishedMessage ? "Game crashed: add chests with +1"
+                : "Couldn't read (not counted)",
             Error = m.Error,
             IsFailed = m.Status == MatchStatus.Failed,
             FileState = fileState,
