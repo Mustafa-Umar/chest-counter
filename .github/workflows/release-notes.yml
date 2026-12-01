@@ -1,0 +1,32 @@
+# When release notes change on main, update the matching GitHub Releases' descriptions.
+# Notes for a version go in docs/release-notes/<tag>.md (e.g. v1.0.1.md); docs/RELEASE-NOTES.md is added to every release.
+name: Update release notes
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/release-notes/**'
+      - 'docs/RELEASE-NOTES.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update notes on existing releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tags = gh release list --limit 100 --json tagName --jq '.[].tagName'
+          foreach ($tag in $tags) {
+            ./build-release-notes.ps1 -Tag $tag -RepoUrl "${{ github.server_url }}/${{ github.repository }}" -OutFile "notes/$tag.md"
+            gh release edit $tag --notes-file "notes/$tag.md"
+            Write-Host "Updated notes for $tag"
+          }
